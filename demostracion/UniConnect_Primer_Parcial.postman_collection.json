@@ -1,0 +1,389 @@
+{
+  "info": {
+    "name": "UniConnect SCZ | Primer parcial",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api"
+    },
+    {
+      "key": "solicitudId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Registro, consultas y actualización",
+      "item": [
+        {
+          "name": "CP01 - Carlos, 240 horas",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/internships",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"UA-2026-001\",\n  \"empresa\": \"Soluciones Tecnologicas SCZ\",\n  \"area\": \"Desarrollo de Software\",\n  \"horas\": 240,\n  \"modalidad\": \"HIBRIDA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "const solicitud = pm.response.json();",
+                  "pm.test('Identificador y fecha generados, estado inicial pendiente', function () {",
+                  "    pm.expect(solicitud.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(solicitud.estado).to.eql('PENDIENTE');",
+                  "    pm.expect(Number.isFinite(Date.parse(solicitud.fechaSolicitud))).to.eql(true);",
+                  "    pm.expect(solicitud.matricula).to.eql('UA-2026-001');",
+                  "});",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('solicitudId', solicitud.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP02 - María, 180 horas",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/internships",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"UA-2026-002\",\n  \"empresa\": \"Soluciones Tecnologicas SCZ\",\n  \"area\": \"Desarrollo de Software\",\n  \"horas\": 180,\n  \"modalidad\": \"HIBRIDA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('La segunda solicitud se registra pendiente', function () {",
+                  "    pm.expect(pm.response.json()).to.include({ matricula: 'UA-2026-002', estado: 'PENDIENTE', horas: 180 });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP03 - Luis, estudiante inactivo",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/internships",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"UA-2026-003\",\n  \"empresa\": \"Soluciones Tecnologicas SCZ\",\n  \"area\": \"Desarrollo de Software\",\n  \"horas\": 240,\n  \"modalidad\": \"HIBRIDA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Incluye un mensaje explicativo', function () { pm.expect(pm.response.json().message).to.exist; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP04 - Ana, estudiante graduada",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/internships",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"UA-2026-004\",\n  \"empresa\": \"Soluciones Tecnologicas SCZ\",\n  \"area\": \"Desarrollo de Software\",\n  \"horas\": 240,\n  \"modalidad\": \"HIBRIDA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', function () { pm.response.to.have.status(422); });",
+                  "pm.test('Incluye un mensaje explicativo', function () { pm.expect(pm.response.json().message).to.exist; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP05 - Matrícula inexistente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/internships",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"UA-2026-999\",\n  \"empresa\": \"Soluciones Tecnologicas SCZ\",\n  \"area\": \"Desarrollo de Software\",\n  \"horas\": 240,\n  \"modalidad\": \"HIBRIDA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Incluye un mensaje explicativo', function () { pm.expect(pm.response.json().message).to.exist; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP06 - Duración inferior al mínimo",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/internships",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"UA-2026-001\",\n  \"empresa\": \"Soluciones Tecnologicas SCZ\",\n  \"area\": \"Desarrollo de Software\",\n  \"horas\": 80,\n  \"modalidad\": \"HIBRIDA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Incluye un mensaje explicativo', function () { pm.expect(pm.response.json().message).to.exist; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP07 - Otra solicitud pendiente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/internships",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"UA-2026-001\",\n  \"empresa\": \"Soluciones Tecnologicas SCZ\",\n  \"area\": \"Desarrollo de Software\",\n  \"horas\": 240,\n  \"modalidad\": \"HIBRIDA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Incluye un mensaje explicativo', function () { pm.expect(pm.response.json().message).to.exist; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP08 - Listar solicitudes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/internships"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('El listado contiene ambas solicitudes de prueba', function () {",
+                  "    const matriculas = pm.response.json().map(function (solicitud) { return solicitud.matricula; });",
+                  "    pm.expect(matriculas).to.include.members(['UA-2026-001', 'UA-2026-002']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar por matrícula",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/internships/student/UA-2026-001"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Los resultados pertenecen a la matrícula solicitada', function () {",
+                  "    const solicitudes = pm.response.json();",
+                  "    pm.expect(solicitudes).to.be.an('array').that.is.not.empty;",
+                  "    solicitudes.forEach(function (solicitud) { pm.expect(solicitud.matricula).to.eql('UA-2026-001'); });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP09 - Aprobar una solicitud pendiente",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/internships/{{solicitudId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"APROBADA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('La solicitud quedó aprobada', function () {",
+                  "    pm.expect(pm.response.json()).to.include({ matricula: 'UA-2026-001', estado: 'APROBADA' });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP10 - Intentar modificar una aprobada",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/internships/{{solicitudId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RECHAZADA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Incluye un mensaje explicativo', function () { pm.expect(pm.response.json().message).to.exist; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CP11 - Solicitud inexistente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/internships/2147483647"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Incluye un mensaje explicativo', function () { pm.expect(pm.response.json().message).to.exist; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Después de reiniciar la API",
+      "item": [
+        {
+          "name": "CP12 - Recuperar la misma solicitud aprobada",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/internships/{{solicitudId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Se conserva el ID y el estado después del reinicio', function () {",
+                  "    pm.expect(pm.response.json()).to.include({",
+                  "        id: Number(pm.collectionVariables.get('solicitudId')),",
+                  "        matricula: 'UA-2026-001',",
+                  "        estado: 'APROBADA'",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

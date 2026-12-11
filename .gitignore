@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+*.tsbuildinfo
+/vendor/
+/university-b-api/vendor/
+/university-b-api/.phpunit.cache/

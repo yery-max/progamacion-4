@@ -1,0 +1,63 @@
+Verificación de UniConnect SCZ con Newman y PostgreSQL 17.12
+
+
+❏ 01 - Registro, consultas y actualización
+↳ CP01 - Carlos, 240 horas
+  POST http://127.0.0.1:3001/api/internships [201 Created, 446B, 32ms]
+  ✓  HTTP 201
+  ✓  Identificador y fecha generados, estado inicial pendiente
+↳ CP02 - María, 180 horas
+  POST http://127.0.0.1:3001/api/internships [201 Created, 446B, 6ms]
+  ✓  HTTP 201
+  ✓  La segunda solicitud se registra pendiente
+↳ CP03 - Luis, estudiante inactivo
+  POST http://127.0.0.1:3001/api/internships [422 Unprocessable Entity, 347B, 3ms]
+  ✓  HTTP 422
+  ✓  Incluye un mensaje explicativo
+↳ CP04 - Ana, estudiante graduada
+  POST http://127.0.0.1:3001/api/internships [422 Unprocessable Entity, 347B, 2ms]
+  ✓  HTTP 422
+  ✓  Incluye un mensaje explicativo
+↳ CP05 - Matrícula inexistente
+  POST http://127.0.0.1:3001/api/internships [404 Not Found, 317B, 3ms]
+  ✓  HTTP 404
+  ✓  Incluye un mensaje explicativo
+↳ CP06 - Duración inferior al mínimo
+  POST http://127.0.0.1:3001/api/internships [400 Bad Request, 336B, 2ms]
+  ✓  HTTP 400
+  ✓  Incluye un mensaje explicativo
+↳ CP07 - Otra solicitud pendiente
+  POST http://127.0.0.1:3001/api/internships 2026-12-11 08:42:26.821 -04 [51] ERROR:  duplicate key value violates unique constraint "uq_internship_open_matricula"
+  ✓  HTTP 409
+  ✓  Incluye un mensaje explicativo
+↳ CP08 - Listar solicitudes
+  GET http://127.0.0.1:3001/api/internships [200 OK, 650B, 2ms]
+  ✓  HTTP 200
+  ✓  El listado contiene ambas solicitudes de prueba
+↳ Consultar por matrícula
+  GET http://127.0.0.1:3001/api/internships/student/UA-2026-001 [200 OK, 443B, 3ms]
+  ✓  HTTP 200
+  ✓  Los resultados pertenecen a la matrícula solicitada
+↳ CP09 - Aprobar una solicitud pendiente
+  PATCH http://127.0.0.1:3001/api/internships/1/status [200 OK, 440B, 5ms]
+  ✓  HTTP 200
+  ✓  La solicitud quedó aprobada
+↳ CP10 - Intentar modificar una aprobada
+  PATCH http://127.0.0.1:3001/api/internships/1/status [409 Conflict, 351B, 3ms]
+  ✓  HTTP 409
+  ✓  Incluye un mensaje explicativo
+↳ CP11 - Solicitud inexistente
+  GET http://127.0.0.1:3001/api/internships/2147483647 [404 Not Found, 330B, 2ms]
+  ✓  HTTP 404
+  ✓  Incluye un mensaje explicativo
+│              assertions │              24 │               0 │
+
+Se reiniciaron la API y PostgreSQL con el mismo directorio de datos.
+
+❏ 02 - Después de reiniciar la API
+↳ CP12 - Recuperar la misma solicitud aprobada
+  GET http://127.0.0.1:3001/api/internships/1 [200 OK, 440B, 6ms]
+  ✓  HTTP 200
+  ✓  Se conserva el ID y el estado después del reinicio
+│              assertions │               2 │              0 │
+Verificaciones adicionales correctas: validación, límites, concurrencia y nueva solicitud después del rechazo.
