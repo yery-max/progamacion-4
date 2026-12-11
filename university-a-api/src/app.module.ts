@@ -8,6 +8,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { InternshipsModule } from './internships/internships.module';
 import { StudentsModule } from './students/students.module';
 
 @Module({
@@ -37,7 +38,8 @@ import { StudentsModule } from './students/students.module';
           config.get<string>('DB_SYNCHRONIZE') === 'true', //synchronize
       }),
     }),
-StudentsModule
+    StudentsModule,
+    InternshipsModule,
   ],
 controllers: [AppController],
   providers: [AppService],

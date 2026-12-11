@@ -12,6 +12,7 @@ import { TypeOrmStudentRepository } from './repositories/typeorm-students.reposi
     TypeOrmModule.forFeature([StudentEntity]),
   ],
 
+  exports: [StudentsService],
   controllers: [StudentsController],
 
   providers: [StudentsService,

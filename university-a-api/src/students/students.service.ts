@@ -45,11 +45,16 @@ export class StudentsService{
         return this.repository.findActive();
     }
 
-    async validateEnrollment(matricula:string){
+    async findByMatricula(matricula: string) {
         const student = await this.repository.findByEnrollment(matricula);
-        if (!student){
+        if (!student) {
             throw new NotFoundException('Matricula no encontrada,');
         }
+        return student;
+    }
+
+    async validateEnrollment(matricula: string) {
+        const student = await this.findByMatricula(matricula);
         return {
             matricula: student.matricula,
             estado: student.estado,

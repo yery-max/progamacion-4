@@ -11,8 +11,7 @@ export enum InternshipStatus {
 }
 
 export type FinalInternshipStatus =
-  | InternshipStatus.APROBADA
-  | InternshipStatus.RECHAZADA;
+  InternshipStatus.APROBADA | InternshipStatus.RECHAZADA;
 
 export interface NewInternshipApplication {
   matricula: string;

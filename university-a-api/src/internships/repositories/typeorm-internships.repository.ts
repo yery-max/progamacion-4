@@ -22,7 +22,10 @@ export class TypeOrmInternshipsRepository implements InternshipsRepository {
   async create(application: NewInternshipApplication) {
     try {
       return await this.repository.save(
-        this.repository.create({ ...application, estado: InternshipStatus.PENDIENTE }),
+        this.repository.create({
+          ...application,
+          estado: InternshipStatus.PENDIENTE,
+        }),
       );
     } catch (error) {
       if (
